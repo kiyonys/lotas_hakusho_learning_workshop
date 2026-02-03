@@ -1,0 +1,336 @@
+{
+  "meta": {
+    "version": "fix10.2",
+    "name": "LOTAS Hakusho Learning Workshop",
+    "ssot": true,
+    "note": "36マス台帳＝UI/音声/Firestore/分析の唯一の真実"
+  },
+  "squares": [
+    {
+      "no": 1,
+      "title": "スタート",
+      "category": "normal",
+      "voiceText": "本日の研修を始めます。準備はできていますか？",
+      "swot": [],
+      "whitepaperPage": 1,
+      "firestoreKey": "sq01"
+    },
+    {
+      "no": 2,
+      "title": "経営理念",
+      "category": "important",
+      "voiceText": "経営理念は社員に浸透していますか？",
+      "swot": ["S","W"],
+      "whitepaperPage": 5,
+      "firestoreKey": "sq02"
+    },
+    {
+      "no": 3,
+      "title": "中期ビジョン",
+      "category": "important",
+      "voiceText": "3年後の姿を言語化できていますか？",
+      "swot": ["S","W"],
+      "whitepaperPage": 8,
+      "firestoreKey": "sq03"
+    },
+    {
+      "no": 4,
+      "title": "顧客満足",
+      "category": "important",
+      "voiceText": "お客様の満足度を定期的に測れていますか？",
+      "swot": ["S","O"],
+      "whitepaperPage": 12,
+      "firestoreKey": "sq04"
+    },
+    {
+      "no": 5,
+      "title": "サービス品質",
+      "category": "important",
+      "voiceText": "サービス品質は仕組みで担保されていますか？",
+      "swot": ["S","W"],
+      "whitepaperPage": 14,
+      "firestoreKey": "sq05"
+    },
+    {
+      "no": 6,
+      "title": "価格戦略",
+      "category": "normal",
+      "voiceText": "価格の決め方に明確な根拠はありますか？",
+      "swot": ["W","T"],
+      "whitepaperPage": 16,
+      "firestoreKey": "sq06"
+    },
+    {
+      "no": 7,
+      "title": "原価管理",
+      "category": "important",
+      "voiceText": "原価を把握した経営判断ができていますか？",
+      "swot": ["W"],
+      "whitepaperPage": 18,
+      "firestoreKey": "sq07"
+    },
+    {
+      "no": 8,
+      "title": "KPI管理",
+      "category": "important",
+      "voiceText": "KPIが現場の行動に落ちていますか？",
+      "swot": ["S","W"],
+      "whitepaperPage": 20,
+      "firestoreKey": "sq08"
+    },
+    {
+      "no": 9,
+      "title": "人材育成",
+      "category": "important",
+      "voiceText": "人材育成は計画的に行われていますか？",
+      "swot": ["S","W"],
+      "whitepaperPage": 22,
+      "firestoreKey": "sq09"
+    },
+    {
+      "no": 10,
+      "title": "地域連携",
+      "category": "important",
+      "voiceText": "地域から必要とされていますか？",
+      "swot": ["O"],
+      "whitepaperPage": 35,
+      "firestoreKey": "sq10"
+    },
+
+    {
+      "no": 11,
+      "title": "DX活用",
+      "category": "important",
+      "voiceText": "DXを経営改善に活かせていますか？",
+      "swot": ["O","T"],
+      "whitepaperPage": 38,
+      "firestoreKey": "sq11"
+    },
+    {
+      "no": 12,
+      "title": "業務標準化",
+      "category": "important",
+      "voiceText": "業務は属人化していませんか？",
+      "swot": ["S","W"],
+      "whitepaperPage": 40,
+      "firestoreKey": "sq12"
+    },
+    {
+      "no": 13,
+      "title": "労務管理",
+      "category": "important",
+      "voiceText": "労務トラブルを未然に防げていますか？",
+      "swot": ["W","T"],
+      "whitepaperPage": 42,
+      "firestoreKey": "sq13"
+    },
+    {
+      "no": 14,
+      "title": "評価制度",
+      "category": "important",
+      "voiceText": "評価制度は納得感がありますか？",
+      "swot": ["S","W"],
+      "whitepaperPage": 44,
+      "firestoreKey": "sq14"
+    },
+    {
+      "no": 15,
+      "title": "採用力",
+      "category": "important",
+      "voiceText": "採用で選ばれる会社ですか？",
+      "swot": ["O","T"],
+      "whitepaperPage": 46,
+      "firestoreKey": "sq15"
+    },
+    {
+      "no": 16,
+      "title": "教育体制",
+      "category": "important",
+      "voiceText": "新人教育の仕組みはありますか？",
+      "swot": ["S","W"],
+      "whitepaperPage": 48,
+      "firestoreKey": "sq16"
+    },
+    {
+      "no": 17,
+      "title": "組織風土",
+      "category": "normal",
+      "voiceText": "意見が言いやすい職場ですか？",
+      "swot": ["S","W"],
+      "whitepaperPage": 50,
+      "firestoreKey": "sq17"
+    },
+    {
+      "no": 18,
+      "title": "上ループ終点",
+      "category": "checkpoint",
+      "voiceText": "ここまでの経営基盤は整っていますか？",
+      "swot": [],
+      "whitepaperPage": 52,
+      "firestoreKey": "sq18"
+    },
+
+    {
+      "no": 19,
+      "title": "ブリッジ",
+      "category": "checkpoint",
+      "voiceText": "次の成長フェーズへ進みます。",
+      "swot": [],
+      "whitepaperPage": 53,
+      "firestoreKey": "sq19"
+    },
+    {
+      "no": 20,
+      "title": "市場分析",
+      "category": "important",
+      "voiceText": "市場環境を把握していますか？",
+      "swot": ["O","T"],
+      "whitepaperPage": 55,
+      "firestoreKey": "sq20"
+    },
+    {
+      "no": 21,
+      "title": "競合分析",
+      "category": "important",
+      "voiceText": "競合との差別化は明確ですか？",
+      "swot": ["O","T"],
+      "whitepaperPage": 57,
+      "firestoreKey": "sq21"
+    },
+    {
+      "no": 22,
+      "title": "商品戦略",
+      "category": "important",
+      "voiceText": "主力商品は進化していますか？",
+      "swot": ["S","O"],
+      "whitepaperPage": 59,
+      "firestoreKey": "sq22"
+    },
+    {
+      "no": 23,
+      "title": "販促施策",
+      "category": "normal",
+      "voiceText": "販促は計画的に行われていますか？",
+      "swot": ["O"],
+      "whitepaperPage": 61,
+      "firestoreKey": "sq23"
+    },
+    {
+      "no": 24,
+      "title": "顧客分析",
+      "category": "important",
+      "voiceText": "顧客データを活用できていますか？",
+      "swot": ["S","O"],
+      "whitepaperPage": 63,
+      "firestoreKey": "sq24"
+    },
+    {
+      "no": 25,
+      "title": "M&A",
+      "category": "important",
+      "voiceText": "M&Aを選択肢として検討していますか？",
+      "swot": ["O","T"],
+      "whitepaperPage": 65,
+      "firestoreKey": "sq25"
+    },
+    {
+      "no": 26,
+      "title": "財務体質",
+      "category": "important",
+      "voiceText": "財務状況を正しく把握していますか？",
+      "swot": ["S","W"],
+      "whitepaperPage": 67,
+      "firestoreKey": "sq26"
+    },
+    {
+      "no": 27,
+      "title": "資金繰り",
+      "category": "important",
+      "voiceText": "資金繰りに不安はありませんか？",
+      "swot": ["W","T"],
+      "whitepaperPage": 69,
+      "firestoreKey": "sq27"
+    },
+    {
+      "no": 28,
+      "title": "投資判断",
+      "category": "important",
+      "voiceText": "投資判断の基準は明確ですか？",
+      "swot": ["S","W"],
+      "whitepaperPage": 71,
+      "firestoreKey": "sq28"
+    },
+    {
+      "no": 29,
+      "title": "リスク管理",
+      "category": "important",
+      "voiceText": "リスクを想定した備えがありますか？",
+      "swot": ["T"],
+      "whitepaperPage": 73,
+      "firestoreKey": "sq29"
+    },
+    {
+      "no": 30,
+      "title": "コンプライアンス",
+      "category": "important",
+      "voiceText": "法令遵守は徹底されていますか？",
+      "swot": ["T"],
+      "whitepaperPage": 75,
+      "firestoreKey": "sq30"
+    },
+    {
+      "no": 31,
+      "title": "事業承継",
+      "category": "important",
+      "voiceText": "事業承継の準備は進んでいますか？",
+      "swot": ["T"],
+      "whitepaperPage": 77,
+      "firestoreKey": "sq31"
+    },
+    {
+      "no": 32,
+      "title": "ブランド力",
+      "category": "important",
+      "voiceText": "自社ブランドは認知されていますか？",
+      "swot": ["S","O"],
+      "whitepaperPage": 79,
+      "firestoreKey": "sq32"
+    },
+    {
+      "no": 33,
+      "title": "社会的責任",
+      "category": "normal",
+      "voiceText": "社会的責任を意識していますか？",
+      "swot": ["O"],
+      "whitepaperPage": 81,
+      "firestoreKey": "sq33"
+    },
+    {
+      "no": 34,
+      "title": "持続可能性",
+      "category": "important",
+      "voiceText": "持続可能な経営ですか？",
+      "swot": ["S","T"],
+      "whitepaperPage": 83,
+      "firestoreKey": "sq34"
+    },
+    {
+      "no": 35,
+      "title": "総合評価",
+      "category": "checkpoint",
+      "voiceText": "全体を振り返ってどう感じますか？",
+      "swot": [],
+      "whitepaperPage": 85,
+      "firestoreKey": "sq35"
+    },
+    {
+      "no": 36,
+      "title": "ゴール",
+      "category": "goal",
+      "voiceText": "本日の研修はここまでです。次の一手を決めましょう。",
+      "swot": [],
+      "whitepaperPage": 87,
+      "firestoreKey": "sq36"
+    }
+  ]
+}

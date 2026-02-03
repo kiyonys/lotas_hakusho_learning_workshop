@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin｜CSVエクスポート</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Meiryo,sans-serif;background:#0f172a;color:#fff}
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .card{background:#ffffff;color:#0f172a;border-radius:18px;padding:18px;margin-bottom:16px}
+  h1{margin:0 0 10px}
+  .btn{padding:12px 18px;border-radius:14px;border:none;background:#2563eb;color:#fff;font-weight:800;cursor:pointer}
+  .muted{color:#64748b;font-size:12px;margin-top:8px}
+  a{color:#fff}
+</style>
+
+<script type="module">
+import ledger from "../assets/data/ledger.fix10.2.json" assert { type:"json" };
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { firebaseConfig } from "../firebase_config.js";
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+async function exportCSV(){
+  const rows = [];
+  rows.push([
+    "square_no","title",
+    "master_O","master_D","master_X",
+    "personal_O","personal_D","personal_X"
+  ]);
+
+  const master={}, personal={};
+  ledger.squares.forEach(s=>{
+    master[s.no]={O:0,D:0,X:0};
+    personal[s.no]={O:0,D:0,X:0};
+  });
+
+  const mSnap = await getDocs(collection(db,"answers_master"));
+  mSnap.forEach(d=>{
+    const v=d.data();
+    if(master[v.square] && master[v.square][v.score]!=null){
+      master[v.square][v.score]++;
+    }
+  });
+
+  const pSnap = await getDocs(collection(db,"answers_personal"));
+  pSnap.forEach(d=>{
+    const v=d.data();
+    if(personal[v.square] && personal[v.square][v.score]!=null){
+      personal[v.square][v.score]++;
+    }
+  });
+
+  ledger.squares.forEach(s=>{
+    rows.push([
+      s.no, s.title,
+      master[s.no].O, master[s.no].D, master[s.no].X,
+      personal[s.no].O, personal[s.no].D, personal[s.no].X
+    ]);
+  });
+
+  const csv = rows.map(r=>r.join(",")).join("\n");
+  const blob = new Blob([csv],{type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="lotas_hakusho_workshop_result.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  document.getElementById("btn").onclick=exportCSV;
+});
+</script>
+</head>
+
+<body>
+<main>
+  <h1>CSVエクスポート</h1>
+  <div class="card">
+    <p>研修結果（代表評価＋個人評価）をCSVで出力します。</p>
+    <button class="btn" id="btn">CSVをダウンロード</button>
+    <div class="muted">
+      ※ 研修終了後に使用してください
+    </div>
+  </div>
+  <p><a href="./index.html">← Adminに戻る</a></p>
+</main>
+</body>
+</html>

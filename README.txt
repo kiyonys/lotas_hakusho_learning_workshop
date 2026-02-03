@@ -1,0 +1,2 @@
+lotas_hakusho_learning_workshop
+Single Source of Truth

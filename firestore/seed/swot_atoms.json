@@ -1,0 +1,18 @@
+{
+  "S": [
+    { "id": "tech_skill", "label": "整備技術力" },
+    { "id": "local_trust", "label": "地域信頼" }
+  ],
+  "W": [
+    { "id": "staff_shortage", "label": "人手不足" },
+    { "id": "aging_facility", "label": "設備老朽化" }
+  ],
+  "O": [
+    { "id": "ev_market", "label": "EV市場拡大" },
+    { "id": "dx_support", "label": "DX補助金" }
+  ],
+  "T": [
+    { "id": "price_competition", "label": "価格競争" },
+    { "id": "regulation_change", "label": "制度変更" }
+  ]
+}

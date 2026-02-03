@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin｜集計</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Meiryo,sans-serif;background:#0f172a;color:#fff}
+  header{padding:16px;border-bottom:1px solid rgba(255,255,255,.12)}
+  header h1{margin:0;font-size:20px}
+  main{max-width:1100px;margin:0 auto;padding:16px}
+  table{width:100%;border-collapse:collapse;background:#020617;border-radius:14px;overflow:hidden}
+  th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,.12);text-align:center;font-size:13px}
+  th{background:#020617}
+  tr:hover{background:#020617}
+  .o{color:#22c55e;font-weight:900}
+  .d{color:#f59e0b;font-weight:900}
+  .x{color:#ef4444;font-weight:900}
+  .muted{color:#94a3b8;font-size:12px}
+</style>
+
+<script type="module">
+  import ledger from "../assets/data/ledger.fix10.2.json" assert { type:"json" };
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDDMn7aIfASQ_Dmua-lQ2woCLeU-sEggak",
+    authDomain: "lotas-hakusho-ssot.firebaseapp.com",
+    projectId: "lotas-hakusho-ssot",
+    storageBucket: "lotas-hakusho-ssot.firebasestorage.app",
+    messagingSenderId: "319647562852",
+    appId: "1:319647562852:web:94a3c37d4cff9fd46a7371"
+  };
+
+  let db=null;
+  try{ db = getFirestore(initializeApp(firebaseConfig)); }catch(e){}
+
+  async function load(){
+    const map={};
+    ledger.squares.forEach(s=>map[s.firestoreKey]={O:0,D:0,X:0});
+
+    if(db){
+      try{
+        const snap = await getDocs(collection(db,"answers_personal"));
+        snap.forEach(d=>{
+          const v=d.data();
+          if(map[v.firestoreKey]){
+            if(v.score==="O") map[v.firestoreKey].O++;
+            if(v.score==="D") map[v.firestoreKey].D++;
+            if(v.score==="X") map[v.firestoreKey].X++;
+          }
+        });
+      }catch(e){}
+    }
+
+    const tbody=document.getElementById("tb");
+    tbody.innerHTML="";
+    ledger.squares.forEach(s=>{
+      const r=map[s.firestoreKey]||{O:0,D:0,X:0};
+      const tr=document.createElement("tr");
+      tr.innerHTML=`
+        <td>#${s.no}</td>
+        <td style="text-align:left">${s.title}</td>
+        <td class="o">${r.O}</td>
+        <td class="d">${r.D}</td>
+        <td class="x">${r.X}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", load);
+</script>
+</head>
+<body>
+<header><h1>Admin 集計（個人評価）</h1></header>
+<main>
+  <table>
+    <thead>
+      <tr>
+        <th>No</th><th>項目</th><th>○</th><th>△</th><th>✕</th>
+      </tr>
+    </thead>
+    <tbody id="tb"></tbody>
+  </table>
+  <p class="muted" style="margin-top:8px">※代表評価（講師）と個人評価（研修生）の乖離は場の対話に活用</p>
+</main>
+</body>
+</html>

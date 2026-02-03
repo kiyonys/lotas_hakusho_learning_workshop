@@ -1,0 +1,18 @@
+{
+  "maetel": {
+    "speaker": 1,
+    "delayMs": 700
+  },
+  "rukawa": {
+    "speaker": 8,
+    "delayMs": 700
+  },
+  "lotas_kun": {
+    "speaker": 3,
+    "delayMs": 700
+  },
+  "lotas_girl": {
+    "speaker": 5,
+    "delayMs": 700
+  }
+}

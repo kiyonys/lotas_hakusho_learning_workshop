@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FixC（完成形）｜盤面×36マス×ルーレット×音声×SWOT</title>
+  <style>
+    :root{
+      --bg0:#0b1020;
+      --panel:#0f1730;
+      --panel2:#0c1328;
+      --line:rgba(255,255,255,.08);
+      --text:#e8eefc;
+      --muted:rgba(232,238,252,.65);
+      --accent:#4aa3ff;
+      --ok:#19c37d;
+      --warn:#f0b429;
+      --ng:#ff4d4f;
+      --q1:#e8f7ef;   /* 平時（重要×低緊急）淡色 */
+      --q2:#ffeceb;   /* 緊急（低重要×高緊急）淡色 */
+      --q3:#e9f2ff;   /* 重要（高重要×低緊急）淡色 */
+      --q4:#f5eaff;   /* 緊急で重要（高重要×高緊急）淡色 */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", "Meiryo", sans-serif;
+      background: radial-gradient(1200px 800px at 20% -20%, rgba(74,163,255,.16), transparent 60%),
+                  radial-gradient(900px 600px at 110% 20%, rgba(25,195,125,.10), transparent 55%),
+                  linear-gradient(180deg, #070a14, var(--bg0));
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background: rgba(7,10,20,.75);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+      padding:12px 16px;
+      display:flex; align-items:center; gap:12px;
+    }
+    header .title{
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    header .badge{
+      font-size:12px;
+      padding:3px 10px;
+      border-radius:999px;
+      background: rgba(25,195,125,.12);
+      border:1px solid rgba(25,195,125,.25);
+      color: rgba(232,238,252,.95);
+      white-space:nowrap;
+    }
+    header .meta{
+      margin-left:auto;
+      display:flex; gap:10px; align-items:center;
+      color:var(--muted);
+      font-size:12px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    header a{
+      color: rgba(232,238,252,.9);
+      text-decoration:none;
+      border-bottom:1px dashed rgba(232,238,252,.35);
+    }
+
+    main{
+      padding:14px 16px 22px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+      max-width: 1400px;
+      margin:0 auto;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.25);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+    .card .hd .h{
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    .card .bd{ padding:14px; }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .btn{
+      appearance:none; border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: rgba(232,238,252,.95);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+      transition: transform .06s ease, border-color .15s ease, background .15s ease;
+      user-select:none;
+    }
+    .btn:hover{ border-color: rgba(74,163,255,.35); background: rgba(74,163,255,.08); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{ background: rgba(74,163,255,.16); border-color: rgba(74,163,255,.35); }
+    .btn.ok{ background: rgba(25,195,125,.14); border-color: rgba(25,195,125,.28); }
+    .btn.warn{ background: rgba(240,180,41,.14); border-color: rgba(240,180,41,.28); }
+    .btn.ng{ background: rgba(255,77,79,.14); border-color: rgba(255,77,79,.28); }
+
+    .grid2{ display:grid; grid-template-columns: 1fr; gap:12px; }
+    .muted{ color:var(--muted); font-size:12px; line-height:1.45; }
+
+    /* ===== 盤面（FixC座標） ===== */
+    .boardWrap{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    .boardStage{
+      position:relative;
+      width: 100%;
+      max-width: 980px;
+      margin:0 auto;
+      aspect-ratio: 980 / 560;
+      border-radius:18px;
+      border:1px solid var(--line);
+      overflow:hidden;
+      background: rgba(255,255,255,.02);
+    }
+    .quad{
+      position:absolute; inset:0;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    .q{ opacity:.22; }
+    .q.q1{ background: var(--q1); }
+    .q.q2{ background: var(--q2); }
+    .q.q3{ background: var(--q3); }
+    .q.q4{ background: var(--q4); }
+
+    .boardLayer{
+      position:absolute; inset:0;
+    }
+    .sq{
+      position:absolute;
+      width: 58px; height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(232,238,252,.22);
+      background: rgba(7,10,20,.55);
+      display:grid;
+      place-items:center;
+      font-weight:800;
+      font-size:13px;
+      cursor:pointer;
+      user-select:none;
+      box-shadow: 0 8px 22px rgba(0,0,0,.25);
+      transform: translate(-50%,-50%);
+      transition: transform .08s ease, border-color .15s ease, background .15s ease;
+    }
+    .sq:hover{
+      border-color: rgba(74,163,255,.45);
+      background: rgba(74,163,255,.10);
+    }
+    .sq .sub{ font-size:10px; font-weight:700; opacity:.7; margin-top:-2px; }
+    .sq.current{
+      border-color: rgba(25,195,125,.70);
+      background: rgba(25,195,125,.12);
+      box-shadow: 0 10px 30px rgba(25,195,125,.15), 0 8px 22px rgba(0,0,0,.25);
+    }
+    .token{
+      position:absolute;
+      width: 18px; height: 18px;
+      border-radius: 999px;
+      background: rgba(74,163,255,.95);
+      box-shadow: 0 8px 24px rgba(74,163,255,.35);
+      transform: translate(-50%,-50%);
+      pointer-events:none;
+      transition: left .25s ease, top .25s ease;
+      border: 2px solid rgba(232,238,252,.85);
+    }
+
+    /* ===== 右カラム ===== */
+    .panelStack{ display:grid; gap:12px; }
+    .stat{
+      display:grid; gap:8px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+    }
+    .kv{ display:grid; grid-template-columns: 120px 1fr; gap:8px; font-size:12px; color:var(--muted); }
+    .kv b{ color: rgba(232,238,252,.92); font-weight:800; }
+    .log{
+      height: 170px;
+      overflow:auto;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      font-size:12px;
+      line-height:1.45;
+      color: rgba(232,238,252,.85);
+      background: rgba(0,0,0,.25);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px;
+      white-space:pre-wrap;
+    }
+
+    /* ===== ルーレット埋め込み領域 ===== */
+    .rouletteBox{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+      align-items:center;
+      justify-items:center;
+    }
+    .rouletteShell{
+      width:min(360px,100%);
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:10px 10px 12px;
+    }
+    .rouletteShell canvas{ width:100%; height:auto; display:block; }
+    .rouletteCtl{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+
+    footer{
+      max-width:1400px; margin:0 auto;
+      padding: 0 16px 18px;
+      color: rgba(232,238,252,.45);
+      font-size:12px;
+    }
+
+    /* ===== 小さい画面 ===== */
+    @media (max-width: 980px){
+      main{ grid-template-columns: 1fr; }
+      .kv{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="title">FixC（完成形）｜盤面×36マス×ルーレット×音声×SWOT</div>
+  <div class="badge">SSOT: ledger.fix10.2.json</div>
+  <div class="meta">
+    <span>音声: VOICEVOX（localhost:50021）</span>
+    <span>推奨: <b>http://localhost:8010/docs/app_fixC.html</b>（http.server）</span>
+    <a href="./index.html" title="入口へ戻る">入口</a>
+    <a href="./swot.html" title="SWOTへ">SWOT</a>
+    <a href="./admin/index.html" title="講師（admin）">admin</a>
+  </div>
+</header>
+
+<main>
+  <!-- 左：盤面 -->
+  <section class="card">
+    <div class="hd">
+      <div class="h">盤面（FixC座標配置）</div>
+      <div class="muted">クリックで任意マスへ移動。ルーレット結果でも進行。</div>
+      <div style="margin-left:auto" class="row">
+        <button class="btn" id="btnStart">スタート整列</button>
+        <button class="btn primary" id="btnArrive">到着（発話）</button>
+      </div>
+    </div>
+    <div class="bd boardWrap">
+      <div class="boardStage" id="boardStage" aria-label="盤面">
+        <div class="quad" aria-hidden="true">
+          <div class="q q2"></div>
+          <div class="q q4"></div>
+          <div class="q q1"></div>
+          <div class="q q3"></div>
+        </div>
+        <div class="boardLayer" id="boardLayer"></div>
+        <div class="token" id="token" style="left:0;top:0;"></div>
+      </div>
+
+      <div class="row">
+        <button class="btn ok" id="btnO">○（音声）</button>
+        <button class="btn warn" id="btnD">△（音声）</button>
+        <button class="btn ng" id="btnX">×（音声）</button>
+        <button class="btn" id="btnSwot">SWOT（該当タグ表示）</button>
+      </div>
+
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <!-- 右：ルーレット + 台帳 + 音声 -->
+  <aside class="panelStack">
+    <section class="card">
+      <div class="hd">
+        <div class="h">ルーレット（6分割：完成形 v23.7 準拠）</div>
+        <div class="muted">出目→自動でマス進行（1〜6）。</div>
+      </div>
+      <div class="bd">
+        <div class="rouletteBox">
+          <div class="rouletteShell">
+            <canvas id="rw" width="520" height="520"></canvas>
+            <div class="rouletteCtl">
+              <button class="btn primary" id="spinBtn">▶ スピン</button>
+              <button class="btn" id="debugBtn">デバッグ: 1→6</button>
+              <button class="btn" id="fastBtn">高速テスト</button>
+            </div>
+            <div class="muted" style="text-align:center;margin-top:6px;">
+              ポインタ中央の数字のみフラッシュ（確定出目）。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="hd">
+        <div class="h">台帳（SSOT）表示</div>
+        <div class="muted">現在マスの「文言・白書ページ・SWOT・発話」を同期。</div>
+      </div>
+      <div class="bd">
+        <div class="stat">
+          <div class="kv"><b>現在マス</b><span id="curNo">-</span></div>
+          <div class="kv"><b>タイトル</b><span id="curTitle">-</span></div>
+          <div class="kv"><b>voiceText</b><span id="curVoice">-</span></div>
+          <div class="kv"><b>白書P</b><span id="curPage">-</span></div>
+          <div class="kv"><b>SWOT</b><span id="curSwot">-</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="hd">
+        <div class="h">音声（VOICEVOXリアルタイム）</div>
+        <div class="muted">VOX起動＋http.serverで開くこと（file://禁止）。</div>
+      </div>
+      <div class="bd">
+        <div class="stat">
+          <div class="kv"><b>VOX URL</b><span><code>http://127.0.0.1:50021</code></span></div>
+          <div class="kv"><b>話者</b>
+            <span>
+              <select id="speakerSel" class="btn" style="padding:8px 10px;">
+                <option value="0">0（既定）</option>
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              </select>
+              <span class="muted">※実声は後で調整（いまは疎通優先）</span>
+            </span>
+          </div>
+          <div class="row">
+            <button class="btn" id="btnSpeakNow">いま表示の voiceText を読む</button>
+            <button class="btn" id="btnVoiceTest">接続テスト</button>
+          </div>
+          <div class="muted" id="voiceStatus">未確認</div>
+        </div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer>© LOTAS Hakusho Learning Workshop</footer>
+
+<script type="module">
+/* =========================================================
+  FixC 完成統合（盤面×ルーレット×台帳×VOICEVOX）
+  - SSOT: ./ledger.fix10.2.json（docs直下）
+  - 座標: fixC由来の36点（下の COORDS）
+  - 音声: VOICEVOX Engine (127.0.0.1:50021)
+  ※ file:// で開くと CORS で失敗する。必ず http.server で開く。
+========================================================= */
+
+const VOX_BASE = "http://127.0.0.1:50021";
+
+/* ====== fixC由来 36マス座標（px） ====== */
+const COORDS = [
+  [732,37],[647,48],[563,57],[481,64],[390,79],[310,111],[264,190],[334,266],[423,273],
+  [520,319],[610,319],[705,320],[820,320],[880,346],[887,425],[788,461],[720,420],[664,358],
+  [604,440],[520,465],[445,448],[368,463],[300,455],[222,430],[138,399],[116,319],[160,238],
+  [245,247],[330,252],[420,252],[560,252],[645,252],[725,252],[785,190],[827,111],[826,28]
+];
+
+/* ====== DOM ====== */
+const el = (id)=>document.getElementById(id);
+const logEl = el("log");
+const boardLayer = el("boardLayer");
+const boardStage = el("boardStage");
+const token = el("token");
+
+const curNoEl = el("curNo");
+const curTitleEl = el("curTitle");
+const curVoiceEl = el("curVoice");
+const curPageEl = el("curPage");
+const curSwotEl = el("curSwot");
+
+const speakerSel = el("speakerSel");
+const voiceStatus = el("voiceStatus");
+
+/* ====== 状態 ====== */
+let ledger = [];
+let curNo = 1;          // 1..36
+let lastRoulette = null; // 1..6
+
+/* ====== ログ ====== */
+function stamp(){
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2,"0");
+  const mm = String(d.getMinutes()).padStart(2,"0");
+  const ss = String(d.getSeconds()).padStart(2,"0");
+  return `${hh}:${mm}:${ss}`;
+}
+function addLog(msg){
+  logEl.textContent += `[${stamp()}] ${msg}\n`;
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+/* ====== 盤面描画 ====== */
+function pxToPercent([x,y]){
+  // boardStage は aspect-ratio で伸縮するので %配置に変換
+  const baseW = 980, baseH = 560;
+  const pxW = baseW, pxH = baseH;
+  const pxX = x, pxY = y;
+  return [ (pxX/pxW)*100, (pxY/pxH)*100 ];
+}
+
+function renderSquares(){
+  boardLayer.innerHTML = "";
+  for(let i=1;i<=36;i++){
+    const [px,py] = pxToPercent(COORDS[i-1]);
+    const d = document.createElement("div");
+    d.className = "sq";
+    d.style.left = `${px}%`;
+    d.style.top  = `${py}%`;
+    d.dataset.no = String(i);
+    d.innerHTML = `<div>${i}</div>`;
+    d.addEventListener("click", ()=> moveTo(i, true));
+    boardLayer.appendChild(d);
+  }
+}
+
+function renderToken(){
+  const [px,py] = pxToPercent(COORDS[curNo-1]);
+  token.style.left = `${px}%`;
+  token.style.top  = `${py}%`;
+  for(const node of boardLayer.querySelectorAll(".sq")){
+    node.classList.toggle("current", Number(node.dataset.no)===curNo);
+  }
+}
+
+/* ====== 台帳 ====== */
+function getEntry(no){
+  return ledger.find(x => Number(x.no) === Number(no)) || null;
+}
+function renderLedger(){
+  const e = getEntry(curNo);
+  curNoEl.textContent = `#${curNo}`;
+  curTitleEl.textContent = e?.title ?? "(未定義)";
+  curVoiceEl.textContent = e?.voiceText ?? "(未定義)";
+  curPageEl.textContent = e?.whitepaperPage ? `P.${e.whitepaperPage}` : "-";
+  curSwotEl.textContent = (e?.swot && e.swot.length) ? e.swot.join(",") : "-";
+}
+
+/* ====== 音声（VOICEVOX） ====== */
+function speakerId(){
+  const v = Number(speakerSel.value);
+  return Number.isFinite(v) ? v : 0;
+}
+
+async function voxSpeak(text){
+  if(!text || !text.trim()) return;
+  const sp = speakerId();
+  // audio_query
+  const q = new URLSearchParams({ text, speaker: String(sp) });
+  const aq = await fetch(`${VOX_BASE}/audio_query?${q.toString()}`, { method:"POST" });
+  if(!aq.ok){
+    throw new Error(`audio_query failed: ${aq.status}`);
+  }
+  const queryJson = await aq.json();
+
+  // synthesis (wav)
+  const synUrl = `${VOX_BASE}/synthesis?speaker=${encodeURIComponent(String(sp))}`;
+  const syn = await fetch(synUrl, {
+    method:"POST",
+    headers: { "Content-Type":"application/json" },
+    body: JSON.stringify(queryJson)
+  });
+  if(!syn.ok){
+    throw new Error(`synthesis failed: ${syn.status}`);
+  }
+  const buf = await syn.arrayBuffer();
+  const blob = new Blob([buf], { type:"audio/wav" });
+  const url = URL.createObjectURL(blob);
+  const a = new Audio(url);
+  a.onended = ()=> URL.revokeObjectURL(url);
+  await a.play();
+}
+
+async function voiceTest(){
+  try{
+    voiceStatus.textContent = "接続確認中…";
+    // /version は GET でOK
+    const r = await fetch(`${VOX_BASE}/version`);
+    if(!r.ok) throw new Error(`version failed: ${r.status}`);
+    const t = await r.text();
+    voiceStatus.textContent = `OK: VOICEVOX ${t}`;
+    addLog(`VOICEVOX OK: ${t}`);
+  }catch(e){
+    voiceStatus.textContent = `NG: ${String(e.message || e)}`;
+    addLog(`VOICEVOX NG: ${String(e.message || e)}`);
+    throw e;
+  }
+}
+
+async function speakCurrent(){
+  const e = getEntry(curNo);
+  const text = e?.voiceText || "";
+  addLog(`発話: ${text || "(空)"}`);
+  try{ await voxSpeak(text); }
+  catch(err){
+    addLog(`音声ERROR: ${String(err.message || err)}`);
+  }
+}
+
+/* ====== マス移動 ====== */
+function moveTo(no, manual=false){
+  curNo = Math.max(1, Math.min(36, Number(no)));
+  renderToken();
+  renderLedger();
+  addLog(`${manual?"移動":"進行"}: マス${curNo}`);
+}
+
+function stepBy(n){
+  const next = Math.min(36, curNo + n);
+  moveTo(next, false);
+}
+
+function startAlign(){
+  moveTo(1, true);
+}
+
+/* ====== SWOT表示（最低限：タグだけ） ====== */
+function showSwotTags(){
+  const e = getEntry(curNo);
+  const tags = (e?.swot && e.swot.length) ? e.swot.join(",") : "-";
+  alert(`マス${curNo} SWOT: ${tags}`);
+}
+
+/* =========================================================
+  ルーレット（v23.7相当・当たり数字のみフラッシュ）
+  ※ 見た目を維持しつつ FixC統合に合わせて実装
+========================================================= */
+const canvas = el("rw");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const cx = W/2, cy = H/2;
+const rOuter = 240;
+const rInner = 82;
+const pointerAngle = -Math.PI/2; // 12時
+const segments = [1,2,3,4,5,6];
+const segCount = segments.length;
+let rot = 0;
+let spinning = false;
+let target = null; // 1..6
+let flashT = 0;
+
+function segCenterAngle(i){
+  const a0 = (i * (2*Math.PI/segCount));
+  const a1 = ((i+1) * (2*Math.PI/segCount));
+  return (a0+a1)/2;
+}
+function nearestSeg(){
+  // pointerAngle に最も近い中心角を選ぶ（rot込み）
+  let best = 0, bestDiff = 1e9;
+  for(let i=0;i<segCount;i++){
+    const ca = rot + segCenterAngle(i);
+    // normalize diff
+    let diff = Math.atan2(Math.sin(ca-pointerAngle), Math.cos(ca-pointerAngle));
+    diff = Math.abs(diff);
+    if(diff < bestDiff){ bestDiff = diff; best = i; }
+  }
+  return best;
+}
+
+function drawWheel(highlightIndex=null, flash=false){
+  ctx.clearRect(0,0,W,H);
+
+  // outer ring
+  ctx.beginPath();
+  ctx.arc(cx,cy,rOuter+18,0,Math.PI*2);
+  ctx.fillStyle = "rgba(255,255,255,.06)";
+  ctx.fill();
+
+  // segments
+  for(let i=0;i<segCount;i++){
+    const a0 = rot + i*(2*Math.PI/segCount);
+    const a1 = rot + (i+1)*(2*Math.PI/segCount);
+
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,rOuter,a0,a1);
+    ctx.closePath();
+
+    // pastel-like
+    const base = (i%3===0) ? "rgba(180,215,255,.75)"
+               : (i%3===1) ? "rgba(255,220,170,.75)"
+               : "rgba(200,235,200,.75)";
+
+    let fill = base;
+    if(highlightIndex===i){
+      fill = flash ? "rgba(255,255,255,.95)" : "rgba(255,255,255,.85)";
+    }
+
+    ctx.fillStyle = fill;
+    ctx.fill();
+
+    // separator
+    ctx.strokeStyle = "rgba(255,255,255,.22)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // number at centroid-ish
+    const mid = (a0+a1)/2;
+    const nr = (rOuter + rInner) / 2 + 12;
+    const nx = cx + Math.cos(mid)*nr;
+    const ny = cy + Math.sin(mid)*nr;
+
+    const num = segments[i];
+    ctx.save();
+    ctx.translate(nx,ny);
+    const scale = (highlightIndex===i && flash) ? 1.22 : 1.0;
+    ctx.scale(scale,scale);
+    ctx.fillStyle = "rgba(12,16,32,.9)";
+    ctx.font = "bold 44px system-ui, -apple-system, Segoe UI, Meiryo";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(num),0,0);
+    ctx.restore();
+  }
+
+  // inner disc
+  ctx.beginPath();
+  ctx.arc(cx,cy,rInner,0,Math.PI*2);
+  ctx.fillStyle = "rgba(7,10,20,.92)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.18)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // pointer
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(pointerAngle);
+  ctx.beginPath();
+  ctx.moveTo(0,-(rOuter+6));
+  ctx.lineTo(-12,-(rOuter+28));
+  ctx.lineTo(12,-(rOuter+28));
+  ctx.closePath();
+  ctx.fillStyle = "rgba(255,80,80,.95)";
+  ctx.fill();
+  ctx.restore();
+}
+
+function spinOnce(forced=null, speed=1.0){
+  if(spinning) return;
+  spinning = true;
+  target = forced; // 1..6 or null
+  const t0 = performance.now();
+  const dur = 1600 / speed;
+  const startRot = rot;
+  const extraTurns = (Math.PI*2) * (3 + Math.random()*1.5);
+
+  const stopIndex = (target!=null)
+    ? segments.indexOf(target)
+    : Math.floor(Math.random()*segCount);
+
+  // rot such that stopIndex center aligns with pointerAngle
+  const desiredRot = pointerAngle - segCenterAngle(stopIndex);
+  // choose nearest equivalent angle after extraTurns
+  let endRot = startRot + extraTurns;
+  // adjust to desiredRot modulo 2pi
+  const two = Math.PI*2;
+  endRot = endRot - ((endRot - desiredRot) % two);
+
+  function tick(now){
+    const p = Math.min(1, (now - t0)/dur);
+    const ease = 1 - Math.pow(1-p,3);
+    rot = startRot + (endRot - startRot)*ease;
+    drawWheel(null,false);
+    if(p<1){
+      requestAnimationFrame(tick);
+    }else{
+      // finalize
+      const hi = nearestSeg();
+      const num = segments[hi];
+      lastRoulette = num;
+      addLog(`ルーレット: ${num}`);
+      flashT = 0;
+      // flash only selected number
+      function flashLoop(){
+        flashT++;
+        const on = (flashT % 10) < 5;
+        drawWheel(hi, on);
+        if(flashT < 60){
+          requestAnimationFrame(flashLoop);
+        }else{
+          drawWheel(hi,false);
+          spinning = false;
+          // advance by num
+          stepBy(num);
+          // auto-arrive speak
+          setTimeout(()=> speakCurrent(), 350);
+        }
+      }
+      flashLoop();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ====== イベント ====== */
+el("btnStart").addEventListener("click", ()=> startAlign());
+el("btnArrive").addEventListener("click", ()=> speakCurrent());
+
+el("btnO").addEventListener("click", ()=> { addLog("評価: ○"); });
+el("btnD").addEventListener("click", ()=> { addLog("評価: △"); });
+el("btnX").addEventListener("click", ()=> { addLog("評価: ×"); });
+
+el("btnSwot").addEventListener("click", ()=> showSwotTags());
+
+el("spinBtn").addEventListener("click", ()=> spinOnce(null,1.0));
+el("fastBtn").addEventListener("click", ()=> spinOnce(null,1.8));
+el("debugBtn").addEventListener("click", async ()=>{
+  // 1..6 in order
+  for(const n of [1,2,3,4,5,6]){
+    await new Promise(res=>{
+      spinOnce(n,1.6);
+      const chk = setInterval(()=>{ if(!spinning){ clearInterval(chk); res(); } }, 100);
+    });
+    await new Promise(r=>setTimeout(r,150));
+  }
+});
+
+el("btnSpeakNow").addEventListener("click", ()=> speakCurrent());
+el("btnVoiceTest").addEventListener("click", ()=> voiceTest());
+
+/* ====== 起動 ====== */
+async function boot(){
+  addLog("FixC ready / Browser TTS realtime");
+  // speaker persist
+  const savedSp = localStorage.getItem("FIXC_SPEAKER");
+  if(savedSp!=null) speakerSel.value = savedSp;
+  speakerSel.addEventListener("change", ()=> localStorage.setItem("FIXC_SPEAKER", speakerSel.value));
+
+  renderSquares();
+  renderToken();
+
+  // load ledger
+  try{
+    const r = await fetch("./ledger.fix10.2.json", { cache:"no-store" });
+    if(!r.ok) throw new Error(`ledger load failed: ${r.status}`);
+    ledger = await r.json();
+    addLog("台帳ロードOK: ledger.fix10.2.json");
+  }catch(e){
+    addLog("台帳ロードNG: " + String(e.message||e));
+    ledger = [];
+  }
+  renderLedger();
+
+  // optional: quick voice check (do not block)
+  voiceTest().catch(()=>{});
+  drawWheel(null,false);
+}
+boot();
+</script>
+</body>
+</html>
